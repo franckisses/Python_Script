@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import ssl
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -13,11 +14,19 @@ from .storage import append_quotes
 def run_loop(config_path: str) -> None:
     cfg = load_config(config_path)
 
-    print(f"[启动] symbols={cfg.symbols}, interval={cfg.interval_seconds}s, output_dir={cfg.output_dir}")
+    print(
+        "[启动] "
+        f"symbols={cfg.symbols}, interval={cfg.interval_seconds}s, output_dir={cfg.output_dir}, "
+        f"allow_insecure_ssl_fallback={cfg.allow_insecure_ssl_fallback}, ca_bundle={cfg.ca_bundle}"
+    )
     while True:
         start = time.time()
         try:
-            quotes = fetch_quotes(cfg.symbols)
+            quotes = fetch_quotes(
+                cfg.symbols,
+                allow_insecure_ssl_fallback=cfg.allow_insecure_ssl_fallback,
+                ca_bundle=cfg.ca_bundle,
+            )
             out_file = append_quotes(quotes, cfg.output_dir)
 
             now_local = datetime.now(ZoneInfo(cfg.timezone)).strftime("%Y-%m-%d %H:%M:%S")
@@ -26,6 +35,9 @@ def run_loop(config_path: str) -> None:
                 print(f"[{now_local}] 抓取成功 {len(quotes)} 条 -> {out_file} | {preview}")
             else:
                 print(f"[{now_local}] 未抓取到有效数据")
+        except ssl.SSLCertVerificationError as e:
+            now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            print(f"[{now}] SSL 证书校验失败（可在配置里开启回退或配置 CA 证书）: {e}")
         except Exception as e:  # noqa: BLE001
             now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             print(f"[{now}] 抓取失败: {e}")

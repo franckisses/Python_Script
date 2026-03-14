@@ -24,6 +24,8 @@ class TestConfig(unittest.TestCase):
 
             self.assertEqual(cfg.symbols, ["NIO", "AAPL"])
             self.assertEqual(cfg.interval_seconds, 1)
+            self.assertTrue(cfg.allow_insecure_ssl_fallback)
+            self.assertIsNone(cfg.ca_bundle)
 
 
 if __name__ == "__main__":
