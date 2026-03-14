@@ -4,5 +4,16 @@
   "output_dir": "data",
   "timezone": "America/New_York",
   "allow_insecure_ssl_fallback": true,
-  "ca_bundle": null
+  "ca_bundle": null,
+  "report_days": 10,
+  "report_interval": "60m",
+  "email": {
+    "enabled": false,
+    "smtp_host": "smtp.qq.com",
+    "smtp_port": 587,
+    "sender": "your_email@example.com",
+    "password": "your_smtp_password",
+    "recipients": ["receiver@example.com"],
+    "use_tls": true
+  }
 }
