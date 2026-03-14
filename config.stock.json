@@ -1,0 +1,6 @@
+{
+  "symbols": ["NIO", "AAPL", "TSLA"],
+  "interval_seconds": 60,
+  "output_dir": "data",
+  "timezone": "America/New_York"
+}
